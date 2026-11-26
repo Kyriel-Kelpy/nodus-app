@@ -1,4 +1,4 @@
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md'
 
 const BASE =
@@ -8,6 +8,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-gold text-gold-ink hover:bg-gold-strong',
   secondary: 'border border-line bg-raised text-ink hover:border-gold/50',
   ghost: 'text-muted hover:bg-raised hover:text-ink',
+  danger: 'bg-tone-rose text-canvas hover:bg-tone-rose/85',
 }
 
 const SIZES: Record<ButtonSize, string> = {

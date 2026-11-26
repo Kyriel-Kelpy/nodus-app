@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/editor.css";
 
 @theme {
   --color-canvas: #171c27;
