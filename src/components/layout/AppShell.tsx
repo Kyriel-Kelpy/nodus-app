@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet } from 'react-router-dom'
+import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { ShellContext } from '../../hooks/useShell'
 import type { ShellContextValue } from '../../hooks/useShell'
-import { useLocalStorage } from '../../hooks/useLocalStorage'
-import { demoFavoriteCards, demoRecentCards, demoWorkspaces } from '../../mocks/demoData'
-import type { CardSummary, Workspace } from '../../types'
+import { useShellData } from '../../hooks/useShellData'
+import { requestPersistentStorage } from '../../services/storage/persistence'
+import { DataErrorNotice } from './DataErrorNotice'
 import { Sidebar } from './Sidebar'
 import { Toast } from './Toast'
 import { Topbar } from './Topbar'
-
-// Données réelles : vides tant que le stockage (Dexie) n'est pas branché.
-const NO_WORKSPACES: Workspace[] = []
-const NO_CARDS: CardSummary[] = []
 
 interface ToastState {
   id: number
@@ -24,10 +21,16 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [toast, setToast] = useState<ToastState | null>(null)
 
+  const data = useShellData(demoEnabled)
+
   const closeMobile = useCallback(() => setMobileOpen(false), [])
   const dismissToast = useCallback(() => setToast(null), [])
   const notify = useCallback((message: string) => {
     setToast({ id: Date.now(), message })
+  }, [])
+
+  useEffect(() => {
+    void requestPersistentStorage()
   }, [])
 
   useEffect(() => {
@@ -47,14 +50,16 @@ export function AppShell() {
 
   const value = useMemo<ShellContextValue>(
     () => ({
-      workspaces: demoEnabled ? demoWorkspaces : NO_WORKSPACES,
-      recentCards: demoEnabled ? demoRecentCards : NO_CARDS,
-      favoriteCards: demoEnabled ? demoFavoriteCards : NO_CARDS,
+      workspaces: data.workspaces,
+      recentCards: data.recentCards,
+      favoriteCards: data.favoriteCards,
+      isLoading: data.isLoading,
+      dataError: data.error,
       demoEnabled,
       setDemoEnabled,
       notify,
     }),
-    [demoEnabled, setDemoEnabled, notify],
+    [data, demoEnabled, setDemoEnabled, notify],
   )
 
   return (
@@ -76,9 +81,11 @@ export function AppShell() {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar onOpenMenu={() => setMobileOpen(true)} />
-          <main id="contenu" className="flex-1 overflow-y-auto">
+          <main id="contenu" aria-busy={data.isLoading} className="flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
-              <Outlet />
+              {data.error && <DataErrorNotice message={data.error} />}
+              {/* On attend la première lecture pour ne pas afficher un faux état vide. */}
+              {data.isLoading ? null : <Outlet />}
             </div>
           </main>
         </div>

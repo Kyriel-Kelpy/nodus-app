@@ -5,6 +5,10 @@ export interface ShellContextValue {
   workspaces: Workspace[]
   recentCards: CardSummary[]
   favoriteCards: CardSummary[]
+  /** Vrai pendant la première lecture de la base. Toujours faux en mode démo. */
+  isLoading: boolean
+  /** Message d'erreur si la base locale est inaccessible, sinon null. */
+  dataError: string | null
   demoEnabled: boolean
   setDemoEnabled: (enabled: boolean) => void
   notify: (message: string) => void
