@@ -7,15 +7,21 @@ import { EmptyState } from '../components/common/EmptyState'
 import { SectionHeader } from '../components/common/SectionHeader'
 import { WorkspaceTile } from '../components/common/WorkspaceTile'
 import { useShell } from '../hooks/useShell'
-import { COMING_SOON } from '../utils/comingSoon'
 import { getGreeting } from '../utils/getGreeting'
 
 export default function DashboardPage() {
-  const { workspaces, recentCards, favoriteCards, demoEnabled, notify } = useShell()
+  const {
+    workspaces,
+    recentCards,
+    favoriteCards,
+    demoEnabled,
+    openCreateCard,
+    openCreateWorkspace,
+    openWorkspace,
+    openCard,
+  } = useShell()
 
   const hasCards = recentCards.length > 0 || favoriteCards.length > 0
-  const createCard = () => notify(COMING_SOON.card)
-  const createWorkspace = () => notify(COMING_SOON.workspace)
 
   return (
     <div className="space-y-14">
@@ -37,12 +43,12 @@ export default function DashboardPage() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button onClick={createCard} icon={<Plus size={18} aria-hidden="true" />}>
+            <Button onClick={() => openCreateCard()} icon={<Plus size={18} aria-hidden="true" />}>
               {hasCards ? 'Nouvelle carte' : 'Créer une première carte'}
             </Button>
             <Button
               variant="secondary"
-              onClick={createWorkspace}
+              onClick={openCreateWorkspace}
               icon={<FolderPlus size={18} aria-hidden="true" />}
             >
               Créer un espace
@@ -51,7 +57,8 @@ export default function DashboardPage() {
 
           {demoEnabled && (
             <p className="mt-6 text-xs text-faint">
-              Données de démonstration affichées — à désactiver depuis le menu profil.
+              Mode démonstration : lecture seule. Désactivez-le depuis le menu profil pour créer et
+              ouvrir vos propres données.
             </p>
           )}
         </div>
@@ -83,7 +90,7 @@ export default function DashboardPage() {
             action={
               <Button
                 variant="secondary"
-                onClick={createWorkspace}
+                onClick={openCreateWorkspace}
                 icon={<FolderPlus size={16} aria-hidden="true" />}
               >
                 Créer un espace
@@ -96,12 +103,12 @@ export default function DashboardPage() {
               <WorkspaceTile
                 key={workspace.id}
                 workspace={workspace}
-                onOpen={() => notify(COMING_SOON.openWorkspace)}
+                onOpen={() => openWorkspace(workspace.id)}
               />
             ))}
             <button
               type="button"
-              onClick={createWorkspace}
+              onClick={openCreateWorkspace}
               className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line text-sm text-muted transition-colors hover:border-gold/60 hover:text-gold"
             >
               <Plus size={20} aria-hidden="true" />
@@ -128,11 +135,7 @@ export default function DashboardPage() {
           ) : (
             <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
               {recentCards.slice(0, 5).map((card) => (
-                <CardListItem
-                  key={card.id}
-                  card={card}
-                  onOpen={() => notify(COMING_SOON.openCard)}
-                />
+                <CardListItem key={card.id} card={card} onOpen={() => openCard(card.id)} />
               ))}
             </div>
           )}
@@ -164,11 +167,7 @@ export default function DashboardPage() {
           ) : (
             <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
               {favoriteCards.slice(0, 5).map((card) => (
-                <CardListItem
-                  key={card.id}
-                  card={card}
-                  onOpen={() => notify(COMING_SOON.openCard)}
-                />
+                <CardListItem key={card.id} card={card} onOpen={() => openCard(card.id)} />
               ))}
             </div>
           )}

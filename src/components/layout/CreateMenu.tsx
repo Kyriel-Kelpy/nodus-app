@@ -1,20 +1,18 @@
 import { ChevronDown, FilePlus, FolderPlus, Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { useMatch } from 'react-router-dom'
 import { useDismissable } from '../../hooks/useDismissable'
 import { useShell } from '../../hooks/useShell'
-import { COMING_SOON } from '../../utils/comingSoon'
 import { Button } from '../common/Button'
 
 export function CreateMenu() {
-  const { notify } = useShell()
+  const { openCreateCard, openCreateWorkspace } = useShell()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   const containerRef = useDismissable<HTMLDivElement>(open, close)
 
-  const choose = (message: string) => {
-    notify(message)
-    close()
-  }
+  // Sur la page d'un espace, « Nouvelle carte » présélectionne cet espace.
+  const currentWorkspaceId = useMatch('/espaces/:workspaceId')?.params.workspaceId
 
   return (
     <div ref={containerRef} className="relative">
@@ -39,7 +37,10 @@ export function CreateMenu() {
           <button
             type="button"
             role="menuitem"
-            onClick={() => choose(COMING_SOON.card)}
+            onClick={() => {
+              close()
+              openCreateCard(currentWorkspaceId)
+            }}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-ink transition-colors hover:bg-overlay"
           >
             <FilePlus size={16} className="text-gold" aria-hidden="true" />
@@ -48,7 +49,10 @@ export function CreateMenu() {
           <button
             type="button"
             role="menuitem"
-            onClick={() => choose(COMING_SOON.workspace)}
+            onClick={() => {
+              close()
+              openCreateWorkspace()
+            }}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-ink transition-colors hover:bg-overlay"
           >
             <FolderPlus size={16} className="text-gold" aria-hidden="true" />

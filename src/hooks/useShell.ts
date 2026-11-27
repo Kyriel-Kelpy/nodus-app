@@ -12,6 +12,14 @@ export interface ShellContextValue {
   demoEnabled: boolean
   setDemoEnabled: (enabled: boolean) => void
   notify: (message: string) => void
+  /** Ouvre la fenêtre de création d'espace. Inactif (avec message) en mode démonstration. */
+  openCreateWorkspace: () => void
+  /** Ouvre le formulaire de création de carte, éventuellement dans un espace donné. */
+  openCreateCard: (workspaceId?: string) => void
+  /** Ouvre la page d'un espace. Inactif (avec message) en mode démonstration. */
+  openWorkspace: (workspaceId: string) => void
+  /** Ouvre la page d'une carte. Inactif (avec message) en mode démonstration. */
+  openCard: (cardId: string) => void
 }
 
 export const ShellContext = createContext<ShellContextValue | null>(null)

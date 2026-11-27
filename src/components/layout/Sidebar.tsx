@@ -2,7 +2,7 @@ import { Home, Layers, PanelLeftClose, PanelLeftOpen, Plus, Settings, Star, X } 
 import type { LucideIcon } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useShell } from '../../hooks/useShell'
-import { COMING_SOON } from '../../utils/comingSoon'
+import type { Workspace } from '../../types'
 import { workspaceToneClasses } from '../../utils/workspaceTone'
 import { IconButton } from '../common/IconButton'
 import { Logo } from '../common/Logo'
@@ -16,7 +16,8 @@ interface NavEntry {
 
 const MAIN_NAV: NavEntry[] = [
   { to: '/', label: 'Accueil', icon: Home, end: true },
-  { to: '/espaces', label: 'Espaces', icon: Layers },
+  // « end » : sur la page d'un espace, seul cet espace est mis en évidence dans la liste.
+  { to: '/espaces', label: 'Espaces', icon: Layers, end: true },
   { to: '/favoris', label: 'Favoris', icon: Star },
 ]
 
@@ -33,7 +34,7 @@ export function Sidebar({
   onToggleCollapsed,
   onCloseMobile,
 }: SidebarProps) {
-  const { workspaces, notify } = useShell()
+  const { workspaces, demoEnabled, openCreateWorkspace, openWorkspace } = useShell()
 
   // Ces classes ne s'appliquent qu'à partir de lg : sur mobile, le tiroir reste complet.
   const labelClass = collapsed ? 'lg:sr-only' : ''
@@ -42,16 +43,27 @@ export function Sidebar({
     `relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${itemLayout} ${
       isActive ? 'bg-raised text-ink' : 'text-muted hover:bg-raised/60 hover:text-ink'
     }`
+  const workspaceItemClasses = (isActive: boolean) =>
+    `flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${itemLayout} ${
+      isActive ? 'bg-raised text-ink' : 'text-muted hover:bg-raised/60 hover:text-ink'
+    }`
 
   const createWorkspace = () => {
-    notify(COMING_SOON.workspace)
+    openCreateWorkspace()
     onCloseMobile()
   }
 
-  const openWorkspace = () => {
-    notify(COMING_SOON.openWorkspace)
-    onCloseMobile()
-  }
+  const workspaceContent = (workspace: Workspace) => (
+    <>
+      <span
+        aria-hidden="true"
+        className={`grid size-7 shrink-0 place-items-center rounded-md font-display text-sm ${workspaceToneClasses[workspace.tone]}`}
+      >
+        {workspace.name.charAt(0).toUpperCase()}
+      </span>
+      <span className={`truncate ${labelClass}`}>{workspace.name}</span>
+    </>
+  )
 
   return (
     <>
@@ -158,20 +170,29 @@ export function Sidebar({
               <ul className="space-y-0.5">
                 {workspaces.map((workspace) => (
                   <li key={workspace.id}>
-                    <button
-                      type="button"
-                      onClick={openWorkspace}
-                      title={collapsed ? workspace.name : undefined}
-                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-raised/60 hover:text-ink ${itemLayout}`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`grid size-7 shrink-0 place-items-center rounded-md font-display text-sm ${workspaceToneClasses[workspace.tone]}`}
+                    {demoEnabled ? (
+                      // Démonstration : pas de vraie page à ouvrir, le clic explique pourquoi.
+                      <button
+                        type="button"
+                        onClick={() => {
+                          openWorkspace(workspace.id)
+                          onCloseMobile()
+                        }}
+                        title={collapsed ? workspace.name : undefined}
+                        className={workspaceItemClasses(false)}
                       >
-                        {workspace.name.charAt(0).toUpperCase()}
-                      </span>
-                      <span className={`truncate ${labelClass}`}>{workspace.name}</span>
-                    </button>
+                        {workspaceContent(workspace)}
+                      </button>
+                    ) : (
+                      <NavLink
+                        to={`/espaces/${encodeURIComponent(workspace.id)}`}
+                        onClick={onCloseMobile}
+                        title={collapsed ? workspace.name : undefined}
+                        className={({ isActive }) => workspaceItemClasses(isActive)}
+                      >
+                        {workspaceContent(workspace)}
+                      </NavLink>
+                    )}
                   </li>
                 ))}
               </ul>

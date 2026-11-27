@@ -4,11 +4,9 @@ import { EmptyState } from '../components/common/EmptyState'
 import { PageHeader } from '../components/common/PageHeader'
 import { WorkspaceTile } from '../components/common/WorkspaceTile'
 import { useShell } from '../hooks/useShell'
-import { COMING_SOON } from '../utils/comingSoon'
 
 export default function SpacesPage() {
-  const { workspaces, notify } = useShell()
-  const createWorkspace = () => notify(COMING_SOON.workspace)
+  const { workspaces, openCreateWorkspace, openWorkspace } = useShell()
 
   return (
     <>
@@ -19,7 +17,7 @@ export default function SpacesPage() {
           <Button
             variant="secondary"
             size="sm"
-            onClick={createWorkspace}
+            onClick={openCreateWorkspace}
             icon={<FolderPlus size={16} aria-hidden="true" />}
           >
             Nouvel espace
@@ -33,7 +31,7 @@ export default function SpacesPage() {
           title="Aucun espace pour le moment"
           description="Créez un espace pour regrouper vos cartes par projet, sujet ou univers."
           action={
-            <Button onClick={createWorkspace} icon={<FolderPlus size={16} aria-hidden="true" />}>
+            <Button onClick={openCreateWorkspace} icon={<FolderPlus size={16} aria-hidden="true" />}>
               Créer un espace
             </Button>
           }
@@ -44,7 +42,7 @@ export default function SpacesPage() {
             <WorkspaceTile
               key={workspace.id}
               workspace={workspace}
-              onOpen={() => notify(COMING_SOON.openWorkspace)}
+              onOpen={() => openWorkspace(workspace.id)}
             />
           ))}
         </div>

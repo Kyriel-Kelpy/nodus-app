@@ -3,10 +3,9 @@ import { CardListItem } from '../components/common/CardListItem'
 import { EmptyState } from '../components/common/EmptyState'
 import { PageHeader } from '../components/common/PageHeader'
 import { useShell } from '../hooks/useShell'
-import { COMING_SOON } from '../utils/comingSoon'
 
 export default function FavoritesPage() {
-  const { favoriteCards, notify } = useShell()
+  const { favoriteCards, openCard } = useShell()
 
   return (
     <>
@@ -21,7 +20,7 @@ export default function FavoritesPage() {
       ) : (
         <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {favoriteCards.map((card) => (
-            <CardListItem key={card.id} card={card} onOpen={() => notify(COMING_SOON.openCard)} />
+            <CardListItem key={card.id} card={card} onOpen={() => openCard(card.id)} />
           ))}
         </div>
       )}

@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { ShellContext } from '../../hooks/useShell'
 import type { ShellContextValue } from '../../hooks/useShell'
 import { useShellData } from '../../hooks/useShellData'
 import { requestPersistentStorage } from '../../services/storage/persistence'
+import type { WorkspaceRecord } from '../../types/models'
+import { DEMO_MODE_MESSAGES } from '../../utils/demoMessages'
+import { requestNavigation } from '../../utils/guardedNavigation'
 import { DataErrorNotice } from './DataErrorNotice'
 import { Sidebar } from './Sidebar'
 import { Toast } from './Toast'
 import { Topbar } from './Topbar'
+import { WorkspaceFormDialog } from './WorkspaceFormDialog'
 
 interface ToastState {
   id: number
@@ -16,9 +20,11 @@ interface ToastState {
 }
 
 export function AppShell() {
+  const navigate = useNavigate()
   const [collapsed, setCollapsed] = useLocalStorage<boolean>('nodus:sidebar-collapsed', false)
   const [demoEnabled, setDemoEnabled] = useLocalStorage<boolean>('nodus:demo-data', false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [workspaceDialogOpen, setWorkspaceDialogOpen] = useState(false)
   const [toast, setToast] = useState<ToastState | null>(null)
 
   const data = useShellData(demoEnabled)
@@ -28,6 +34,63 @@ export function AppShell() {
   const notify = useCallback((message: string) => {
     setToast({ id: Date.now(), message })
   }, [])
+
+  // Navigation qui respecte la confirmation d'un formulaire modifié (UnsavedChangesGuard).
+  const go = useCallback((to: string) => requestNavigation(to, navigate), [navigate])
+
+  // En mode démonstration (lecture seule), ces actions n'agissent pas sur la base : elles expliquent pourquoi.
+  const openCreateWorkspace = useCallback(() => {
+    if (demoEnabled) {
+      notify(DEMO_MODE_MESSAGES.create)
+      return
+    }
+    setWorkspaceDialogOpen(true)
+  }, [demoEnabled, notify])
+
+  const openCreateCard = useCallback(
+    (workspaceId?: string) => {
+      if (demoEnabled) {
+        notify(DEMO_MODE_MESSAGES.create)
+        return
+      }
+      go(
+        workspaceId
+          ? `/cartes/nouvelle?espace=${encodeURIComponent(workspaceId)}`
+          : '/cartes/nouvelle',
+      )
+    },
+    [demoEnabled, notify, go],
+  )
+
+  const openWorkspace = useCallback(
+    (workspaceId: string) => {
+      if (demoEnabled) {
+        notify(DEMO_MODE_MESSAGES.open)
+        return
+      }
+      go(`/espaces/${encodeURIComponent(workspaceId)}`)
+    },
+    [demoEnabled, notify, go],
+  )
+
+  const openCard = useCallback(
+    (cardId: string) => {
+      if (demoEnabled) {
+        notify(DEMO_MODE_MESSAGES.open)
+        return
+      }
+      go(`/cartes/${encodeURIComponent(cardId)}`)
+    },
+    [demoEnabled, notify, go],
+  )
+
+  const handleWorkspaceCreated = useCallback(
+    (workspace: WorkspaceRecord) => {
+      setWorkspaceDialogOpen(false)
+      go(`/espaces/${encodeURIComponent(workspace.id)}`)
+    },
+    [go],
+  )
 
   useEffect(() => {
     void requestPersistentStorage()
@@ -58,8 +121,21 @@ export function AppShell() {
       demoEnabled,
       setDemoEnabled,
       notify,
+      openCreateWorkspace,
+      openCreateCard,
+      openWorkspace,
+      openCard,
     }),
-    [data, demoEnabled, setDemoEnabled, notify],
+    [
+      data,
+      demoEnabled,
+      setDemoEnabled,
+      notify,
+      openCreateWorkspace,
+      openCreateCard,
+      openWorkspace,
+      openCard,
+    ],
   )
 
   return (
@@ -91,6 +167,11 @@ export function AppShell() {
         </div>
       </div>
 
+      <WorkspaceFormDialog
+        open={workspaceDialogOpen}
+        onClose={() => setWorkspaceDialogOpen(false)}
+        onCreated={handleWorkspaceCreated}
+      />
       <Toast message={toast?.message ?? null} onDismiss={dismissToast} />
     </ShellContext.Provider>
   )

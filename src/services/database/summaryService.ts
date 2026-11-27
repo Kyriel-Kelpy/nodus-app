@@ -1,5 +1,6 @@
 import type { CardSummary, Workspace } from '../../types'
 import type { CardRecord } from '../../types/models'
+import { getContentPreview } from '../../utils/richText'
 import { listFavoriteCards, listRecentCards } from './cardService'
 import { db } from './db'
 import { countRelationsForCard } from './relationService'
@@ -36,7 +37,8 @@ async function toCardSummaries(cards: CardRecord[]): Promise<CardSummary[]> {
   return cards.map((card, index) => ({
     id: card.id,
     title: card.title,
-    excerpt: card.description,
+    // Résumé s'il existe, sinon le début du contenu.
+    excerpt: card.description || getContentPreview(card.content, 140),
     workspaceName: workspaceNames.get(card.workspaceId) ?? '',
     connections: connections[index] ?? 0,
     lastViewedAt: card.lastViewedAt ?? card.updatedAt,

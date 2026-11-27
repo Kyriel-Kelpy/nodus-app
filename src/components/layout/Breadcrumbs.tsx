@@ -1,10 +1,28 @@
 import { ChevronRight } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
-import { buildBreadcrumbs } from '../../utils/breadcrumbs'
+import { useCard } from '../../hooks/useCards'
+import { useWorkspace } from '../../hooks/useWorkspaces'
+import { buildBreadcrumbs, getRouteIds } from '../../utils/breadcrumbs'
+import type { BreadcrumbNames } from '../../utils/breadcrumbs'
 
 export function Breadcrumbs({ className = '' }: { className?: string }) {
   const { pathname } = useLocation()
-  const items = buildBreadcrumbs(pathname)
+  const ids = getRouteIds(pathname)
+
+  const card = useCard(ids.cardId)
+  const workspace = useWorkspace(ids.workspaceId ?? card.data?.workspaceId)
+
+  const names: BreadcrumbNames = {
+    workspace: workspace.data ? { id: workspace.data.id, name: workspace.data.name } : undefined,
+    workspaceLabel:
+      ids.workspaceId && !workspace.isLoading && !workspace.data ? 'Espace introuvable' : undefined,
+    cardLabel: card.data
+      ? card.data.title
+      : ids.cardId && !card.isLoading
+        ? 'Carte introuvable'
+        : undefined,
+  }
+  const items = buildBreadcrumbs(pathname, names)
 
   return (
     <nav aria-label="Fil d’Ariane" className={className}>

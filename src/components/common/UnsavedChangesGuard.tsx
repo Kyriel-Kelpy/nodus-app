@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { BEFORE_NAVIGATE_EVENT } from '../../utils/guardedNavigation'
 import { ConfirmDialog } from './ConfirmDialog'
 
 interface UnsavedChangesGuardProps {
@@ -10,7 +11,8 @@ interface UnsavedChangesGuardProps {
 /**
  * Protège un formulaire modifié contre une sortie accidentelle, sans routeur de données :
  * - fermeture, rechargement ou changement d'adresse de l'onglet (confirmation du navigateur) ;
- * - clic sur n'importe quel lien interne (sidebar, fil d'Ariane, boutons-liens) : fenêtre de confirmation.
+ * - clic sur n'importe quel lien interne (sidebar, fil d'Ariane, boutons-liens) : fenêtre de confirmation ;
+ * - navigation programmatique passant par `requestNavigation` (actions du shell).
  *
  * Limite : le bouton « Précédent » du navigateur n'est pas interceptable avec ce routeur.
  * Un bouton « Annuler » doit donc être un lien (<Link>) pour bénéficier de la protection.
@@ -55,6 +57,21 @@ export function UnsavedChangesGuard({ when }: UnsavedChangesGuardProps) {
     // Phase de capture : s'exécute avant les gestionnaires de React Router.
     document.addEventListener('click', handleClick, true)
     return () => document.removeEventListener('click', handleClick, true)
+  }, [when])
+
+  useEffect(() => {
+    if (!when) return
+
+    const handleRequest = (event: Event) => {
+      if (!(event instanceof CustomEvent)) return
+      const destination: unknown = event.detail?.destination
+      if (typeof destination !== 'string') return
+      event.preventDefault()
+      setPendingDestination(destination)
+    }
+
+    window.addEventListener(BEFORE_NAVIGATE_EVENT, handleRequest)
+    return () => window.removeEventListener(BEFORE_NAVIGATE_EVENT, handleRequest)
   }, [when])
 
   const leave = () => {
