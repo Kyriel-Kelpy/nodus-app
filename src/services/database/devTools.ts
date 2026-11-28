@@ -1,3 +1,4 @@
+import * as backup from '../backup'
 import * as cards from './cardService'
 import { db } from './db'
 import * as images from './imageService'
@@ -11,6 +12,8 @@ const nodus = {
   cards,
   relations,
   images,
+  /** Export / restauration de sauvegarde (en attendant l'interface) : `await nodus.backup.restoreBackup(file)`. */
+  backup,
   checkIntegrity,
   /** Supprime TOUTE la base locale puis recharge la page. */
   async resetDatabase(): Promise<void> {
