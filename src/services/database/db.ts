@@ -3,6 +3,7 @@ import type { Table } from 'dexie'
 import type {
   CardRecord,
   CardRelationRecord,
+  ImageRecord,
   WorkspaceRecord,
 } from '../../types/models'
 
@@ -12,6 +13,7 @@ export type NodusDatabase = Dexie & {
   workspaces: Table<WorkspaceRecord, string>
   cards: Table<CardRecord, string>
   relations: Table<CardRelationRecord, string>
+  images: Table<ImageRecord, string>
 }
 
 export const db = new Dexie(DB_NAME) as NodusDatabase
@@ -46,4 +48,16 @@ db.version(1).stores({
   workspaces: 'id, createdAt, updatedAt',
   cards: 'id, workspaceId, parentId, type, lastViewedAt, updatedAt',
   relations: 'id, sourceCardId, targetCardId, &[sourceCardId+targetCardId]',
+})
+
+/*
+ * Version 2 : images locales.
+ *
+ * Ajoute uniquement la table `images` (aucune donnée existante n'est touchée, donc pas de `upgrade`).
+ * - `hash` : index UNIQUE (SHA-256 du fichier d'origine) pour ne stocker qu'une fois la même image.
+ *   Les enregistrements sans hash (null) ne figurent pas dans cet index.
+ * - `createdAt` : sert au nettoyage des images abandonnées (délai de grâce).
+ */
+db.version(2).stores({
+  images: 'id, &hash, createdAt',
 })

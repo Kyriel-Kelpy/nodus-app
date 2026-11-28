@@ -30,6 +30,7 @@ export interface CardRecord {
   content: CardContent
   type: CardType
   color: AccentColor | null
+  /** Identifiant d'une image de la table `images`, ou null. */
   cover: string | null
   isFavorite: boolean
   createdAt: string
@@ -44,6 +45,24 @@ export interface CardRelationRecord {
   sourceCardId: string
   targetCardId: string
   label: string
+  createdAt: string
+}
+
+/**
+ * Image stockée localement (table `images`). Les cartes la référencent par son `id`
+ * (`CardRecord.cover` et nœuds `image` du contenu TipTap), jamais par une URL.
+ */
+export interface ImageRecord {
+  id: string
+  blob: Blob
+  mimeType: string
+  /** Taille du blob stocké, en octets. */
+  size: number
+  width: number
+  height: number
+  /** SHA-256 (hexadécimal) du fichier d'origine : sert au dédoublonnage. Null si indisponible. */
+  hash: string | null
+  /** Création ou dernière réutilisation (dédoublonnage) : point de départ du délai de grâce. */
   createdAt: string
 }
 

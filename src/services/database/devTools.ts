@@ -1,5 +1,6 @@
 import * as cards from './cardService'
 import { db } from './db'
+import * as images from './imageService'
 import { checkIntegrity } from './integrity'
 import * as relations from './relationService'
 import * as workspaces from './workspaceService'
@@ -9,6 +10,7 @@ const nodus = {
   workspaces,
   cards,
   relations,
+  images,
   checkIntegrity,
   /** Supprime TOUTE la base locale puis recharge la page. */
   async resetDatabase(): Promise<void> {
