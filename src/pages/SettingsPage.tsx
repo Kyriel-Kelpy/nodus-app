@@ -1,16 +1,13 @@
-import { Settings } from 'lucide-react'
-import { EmptyState } from '../components/common/EmptyState'
+import { BackupSection } from '../components/settings/BackupSection'
 import { PageHeader } from '../components/common/PageHeader'
 
 export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Paramètres" description="Préférences d’affichage, sauvegarde et export." />
-      <EmptyState
-        icon={Settings}
-        title="Bientôt disponible"
-        description="Les réglages apparaîtront ici au fil des prochaines missions."
-      />
+      <div className="max-w-3xl">
+        <BackupSection />
+      </div>
     </>
   )
 }
