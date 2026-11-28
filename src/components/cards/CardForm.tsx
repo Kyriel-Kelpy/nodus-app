@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { CARD_TYPES } from '../../types/models'
 import type { AccentColor, CardContent, CardRecord, CardType } from '../../types/models'
 import { useAsyncAction } from '../../hooks/useAsyncAction'
+import { LIMITS } from '../../services/database/validation'
 import { buttonClasses } from '../../utils/buttonClasses'
 import { CARD_TYPE_META } from '../../utils/cardTypes'
 import { FORM_CONTROL_CLASSES } from '../../utils/formClasses'
@@ -105,6 +106,7 @@ export function CardForm({
           id={ids.title}
           type="text"
           required
+          maxLength={LIMITS.title}
           autoFocus={mode === 'create'}
           value={title}
           disabled={isPending}
@@ -166,6 +168,7 @@ export function CardForm({
         <textarea
           id={ids.description}
           rows={3}
+          maxLength={LIMITS.description}
           value={description}
           disabled={isPending}
           onChange={(event) => setDescription(event.target.value)}

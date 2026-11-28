@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAsyncAction } from '../../hooks/useAsyncAction'
 import { createWorkspace } from '../../services/database'
+import { LIMITS } from '../../services/database/validation'
 import type { AccentColor, WorkspaceRecord } from '../../types/models'
 import { buttonClasses } from '../../utils/buttonClasses'
 import { FORM_CONTROL_CLASSES } from '../../utils/formClasses'
@@ -75,6 +76,7 @@ export function WorkspaceFormDialog({ open, onClose, onCreated }: WorkspaceFormD
             id={nameId}
             type="text"
             required
+            maxLength={LIMITS.name}
             value={name}
             disabled={isPending}
             onChange={(event) => setName(event.target.value)}
@@ -86,6 +88,7 @@ export function WorkspaceFormDialog({ open, onClose, onCreated }: WorkspaceFormD
           <textarea
             id={descriptionId}
             rows={3}
+            maxLength={LIMITS.description}
             value={description}
             disabled={isPending}
             onChange={(event) => setDescription(event.target.value)}

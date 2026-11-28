@@ -8,9 +8,10 @@ import { SearchBar } from './SearchBar'
 
 interface TopbarProps {
   onOpenMenu: () => void
+  menuOpen: boolean
 }
 
-export function Topbar({ onOpenMenu }: TopbarProps) {
+export function Topbar({ onOpenMenu, menuOpen }: TopbarProps) {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
 
   return (
@@ -19,6 +20,7 @@ export function Topbar({ onOpenMenu }: TopbarProps) {
         <IconButton
           label="Ouvrir le menu"
           aria-controls="sidebar"
+          aria-expanded={menuOpen}
           onClick={onOpenMenu}
           className="lg:hidden"
         >

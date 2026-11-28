@@ -111,6 +111,26 @@ export function AppShell() {
     return () => document.removeEventListener('keydown', handleKey)
   }, [mobileOpen])
 
+  // Tiroir mobile : le focus entre dans le menu à l'ouverture et revient au bouton à la fermeture.
+  useEffect(() => {
+    if (!mobileOpen) return
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    document.getElementById('sidebar')?.querySelector<HTMLElement>('button')?.focus()
+    return () => previouslyFocused?.focus()
+  }, [mobileOpen])
+
+  // Si la fenêtre passe en mode ordinateur, le tiroir n'a plus lieu d'être ouvert.
+  useEffect(() => {
+    if (!mobileOpen) return
+    const query = window.matchMedia('(min-width: 1024px)')
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileOpen(false)
+    }
+    query.addEventListener('change', handleChange)
+    return () => query.removeEventListener('change', handleChange)
+  }, [mobileOpen])
+
   const value = useMemo<ShellContextValue>(
     () => ({
       workspaces: data.workspaces,
@@ -155,8 +175,8 @@ export function AppShell() {
           onCloseMobile={closeMobile}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Topbar onOpenMenu={() => setMobileOpen(true)} />
+        <div className="flex min-w-0 flex-1 flex-col" inert={mobileOpen}>
+          <Topbar onOpenMenu={() => setMobileOpen(true)} menuOpen={mobileOpen} />
           <main id="contenu" aria-busy={data.isLoading} className="flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
               {data.error && <DataErrorNotice message={data.error} />}
