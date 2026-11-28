@@ -8,6 +8,7 @@ import type {
 import { generateId, nowIso } from '../../utils/id'
 import { db } from './db'
 import { DataError, notFound } from './errors'
+import { getCardImageIds, pruneUnreferencedImages } from './imageService'
 import { removeRelationsForCards } from './relationService'
 import { LIMITS, cleanOptionalText, cleanRequiredText, parseAccentColor, parseCardType } from './validation'
 
@@ -54,6 +55,13 @@ async function requireCard(id: string): Promise<CardRecord> {
   const card = await db.cards.get(id)
   if (!card) throw notFound('Carte', id)
   return card
+}
+
+/** Refuse une couverture qui ne correspond à aucune image stockée. */
+async function assertImageExists(imageId: string): Promise<void> {
+  if ((await db.images.get(imageId)) === undefined) {
+    throw new DataError('INVALID_INPUT', 'L’image de couverture est introuvable. Importez-la à nouveau.')
+  }
 }
 
 async function touchWorkspace(workspaceId: string, at: string): Promise<void> {
@@ -167,9 +175,10 @@ export async function createCard(input: CreateCardInput): Promise<CardRecord> {
   const color = input.color ? parseAccentColor(input.color) : null
   const parentId = input.parentId ?? null
 
-  return db.transaction('rw', db.workspaces, db.cards, async () => {
+  return db.transaction('rw', db.workspaces, db.cards, db.images, async () => {
     const workspace = await db.workspaces.get(input.workspaceId)
     if (!workspace) throw notFound('Espace', input.workspaceId)
+    if (input.cover) await assertImageExists(input.cover)
 
     if (parentId !== null) {
       const parent = await requireCard(parentId)
@@ -205,8 +214,10 @@ export async function createCard(input: CreateCardInput): Promise<CardRecord> {
 
 /** Modifie les champs de contenu. Met à jour `updatedAt` de la carte et de son espace. */
 export async function updateCard(id: string, patch: UpdateCardInput): Promise<CardRecord> {
-  return db.transaction('rw', db.workspaces, db.cards, async () => {
+  return db.transaction('rw', db.workspaces, db.cards, db.images, async () => {
     const existing = await requireCard(id)
+    // Une couverture inchangée n'est pas revérifiée : une carte dont l'image a disparu reste modifiable.
+    if (patch.cover && patch.cover !== existing.cover) await assertImageExists(patch.cover)
 
     const changes: Partial<CardRecord> = {}
     if (patch.title !== undefined) {
@@ -231,6 +242,10 @@ export async function updateCard(id: string, patch: UpdateCardInput): Promise<Ca
     const updated: CardRecord = { ...existing, ...changes, updatedAt: now }
     await db.cards.put(updated)
     await touchWorkspace(updated.workspaceId, now)
+
+    // Images que la carte n'utilise plus : supprimées seulement si aucune autre carte ne les référence.
+    const stillUsed = new Set(getCardImageIds(updated))
+    await pruneUnreferencedImages(getCardImageIds(existing).filter((imageId) => !stillUsed.has(imageId)))
     return updated
   })
 }
@@ -298,17 +313,20 @@ export async function deleteCard(
 ): Promise<DeletionReport> {
   const strategy: ChildrenStrategy = options.children ?? 'promote'
 
-  return db.transaction('rw', db.workspaces, db.cards, db.relations, async () => {
+  return db.transaction('rw', db.workspaces, db.cards, db.relations, db.images, async () => {
     const card = await requireCard(cardId)
     const now = nowIso()
 
     let removedIds: string[]
+    let removedCards: CardRecord[]
     let promotedCards = 0
 
     if (strategy === 'cascade') {
       const descendants = await collectDescendants(card.id)
-      removedIds = [card.id, ...descendants.map((descendant) => descendant.id)]
+      removedCards = [card, ...descendants]
+      removedIds = removedCards.map((removed) => removed.id)
     } else {
+      removedCards = [card]
       promotedCards = await db.cards
         .where('parentId')
         .equals(card.id)
@@ -319,6 +337,9 @@ export async function deleteCard(
     const deletedRelations = await removeRelationsForCards(removedIds)
     await db.cards.bulkDelete(removedIds)
     await touchWorkspace(card.workspaceId, now)
+
+    // Images des cartes supprimées : retirées si plus aucune carte ne les utilise.
+    await pruneUnreferencedImages(removedCards.flatMap((removed) => getCardImageIds(removed)))
 
     return { deletedCards: removedIds.length, deletedRelations, promotedCards }
   })

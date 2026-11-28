@@ -2,6 +2,7 @@ import { CornerDownRight, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ACCENT_SWATCH_CLASSES } from '../../utils/accentColors'
 import { formatRelativeTime } from '../../utils/formatRelativeTime'
+import { StoredImage } from '../common/StoredImage'
 import { CardTypeBadge } from './CardTypeBadge'
 import type { CardDisplayProps } from './cardDisplay'
 
@@ -38,6 +39,14 @@ export function CardRow({ card, preview, parentLabel }: CardDisplayProps) {
           <span>Modifiée {formatRelativeTime(card.updatedAt)}</span>
         </span>
       </span>
+      {card.cover && (
+        <StoredImage
+          imageId={card.cover}
+          alt=""
+          hideWhenMissing
+          className="size-14 shrink-0 rounded-lg border border-line object-cover"
+        />
+      )}
     </Link>
   )
 }

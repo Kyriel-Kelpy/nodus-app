@@ -2,6 +2,7 @@ import { CornerDownRight, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ACCENT_SWATCH_CLASSES } from '../../utils/accentColors'
 import { formatRelativeTime } from '../../utils/formatRelativeTime'
+import { StoredImage } from '../common/StoredImage'
 import { CardTypeBadge } from './CardTypeBadge'
 import type { CardDisplayProps } from './cardDisplay'
 
@@ -16,6 +17,14 @@ export function CardTile({ card, preview, parentLabel }: CardDisplayProps) {
         aria-hidden="true"
         className={`absolute inset-x-0 top-0 h-1 ${card.color ? ACCENT_SWATCH_CLASSES[card.color] : 'bg-line'}`}
       />
+      {card.cover && (
+        <StoredImage
+          imageId={card.cover}
+          alt=""
+          hideWhenMissing
+          className="-mx-5 -mt-5 mb-4 block aspect-video w-[calc(100%+2.5rem)] max-w-none object-cover"
+        />
+      )}
       <span className="flex items-center justify-between gap-3">
         <CardTypeBadge type={card.type} />
         {card.isFavorite && (

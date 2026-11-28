@@ -2,6 +2,7 @@ import type { AccentColor, DeletionReport, WorkspaceRecord } from '../../types/m
 import { generateId, nowIso } from '../../utils/id'
 import { db } from './db'
 import { DataError, notFound } from './errors'
+import { getCardImageIds, pruneUnreferencedImages } from './imageService'
 import { findRelationIdsTouching, removeRelationsForCards } from './relationService'
 import { LIMITS, cleanOptionalText, cleanRequiredText, parseAccentColor } from './validation'
 
@@ -96,7 +97,7 @@ export async function deleteWorkspace(
   id: string,
   options: DeleteWorkspaceOptions = {},
 ): Promise<DeletionReport> {
-  return db.transaction('rw', db.workspaces, db.cards, db.relations, async () => {
+  return db.transaction('rw', db.workspaces, db.cards, db.relations, db.images, async () => {
     const workspace = await db.workspaces.get(id)
     if (!workspace) throw notFound('Espace', id)
 
@@ -108,8 +109,18 @@ export async function deleteWorkspace(
       )
     }
 
+    // Images utilisées par les cartes de l'espace : candidates au nettoyage une fois les cartes supprimées.
+    const droppedImageIds = new Set<string>()
+    await db.cards
+      .where('workspaceId')
+      .equals(id)
+      .each((card) => {
+        for (const imageId of getCardImageIds(card)) droppedImageIds.add(imageId)
+      })
+
     const deletedRelations = await removeRelationsForCards(cardIds)
     await db.cards.bulkDelete(cardIds)
+    await pruneUnreferencedImages(droppedImageIds)
     await db.workspaces.delete(id)
 
     return { deletedCards: cardIds.length, deletedRelations, promotedCards: 0 }

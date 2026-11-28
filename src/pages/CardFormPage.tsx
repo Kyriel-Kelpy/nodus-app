@@ -19,6 +19,7 @@ const EMPTY_VALUES: CardFormValues = {
   color: null,
   description: '',
   content: null,
+  cover: null,
 }
 
 interface CardFormPageProps {
@@ -138,6 +139,7 @@ function EditCardView({ cardId }: { cardId: string | undefined }) {
           color: record.color,
           description: record.description,
           content: record.content,
+          cover: record.cover,
         }}
         readOnlyContext={{
           workspaceName: workspace.data?.name ?? 'Espace introuvable',

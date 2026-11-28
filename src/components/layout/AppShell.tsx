@@ -4,6 +4,7 @@ import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { ShellContext } from '../../hooks/useShell'
 import type { ShellContextValue } from '../../hooks/useShell'
 import { useShellData } from '../../hooks/useShellData'
+import { pruneOrphanImages } from '../../services/database'
 import { requestPersistentStorage } from '../../services/storage/persistence'
 import type { WorkspaceRecord } from '../../types/models'
 import { DEMO_MODE_MESSAGES } from '../../utils/demoMessages'
@@ -95,6 +96,11 @@ export function AppShell() {
 
   useEffect(() => {
     void requestPersistentStorage()
+  }, [])
+
+  // Maintenance silencieuse : retire les images importées puis jamais enregistrées (délai de grâce de 24 h).
+  useEffect(() => {
+    void pruneOrphanImages().catch(() => undefined)
   }, [])
 
   useEffect(() => {

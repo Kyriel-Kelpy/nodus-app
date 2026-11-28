@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CardTypeBadge } from '../components/cards/CardTypeBadge'
 import { DeleteCardDialog } from '../components/cards/DeleteCardDialog'
+import { StoredImage } from '../components/common/StoredImage'
 import { EmptyState } from '../components/common/EmptyState'
 import { LoadingState } from '../components/common/LoadingState'
 import { RichTextViewer } from '../components/editor/RichTextViewer'
@@ -93,6 +94,14 @@ function CardView({ cardId }: { cardId: string | undefined }) {
         <ArrowLeft size={14} aria-hidden="true" />
         {workspaceName ?? 'Retour'}
       </Link>
+
+      {record.cover && (
+        <StoredImage
+          imageId={record.cover}
+          alt=""
+          className="mt-6 block aspect-[21/9] max-h-72 w-full rounded-xl border border-line object-cover"
+        />
+      )}
 
       <header className="mt-6">
         {record.color && (

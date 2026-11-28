@@ -13,6 +13,7 @@ import { ColorPicker } from '../common/ColorPicker'
 import { FormField } from '../common/FormField'
 import { UnsavedChangesGuard } from '../common/UnsavedChangesGuard'
 import { RichTextEditor } from '../editor/RichTextEditor'
+import { CoverField } from './CoverField'
 
 export interface CardFormValues {
   title: string
@@ -20,6 +21,8 @@ export interface CardFormValues {
   color: AccentColor | null
   description: string
   content: CardContent
+  /** Identifiant de l'image de couverture (table `images`), ou null. */
+  cover: string | null
 }
 
 export interface WorkspaceOption {
@@ -63,6 +66,8 @@ export function CardForm({
   const [color, setColor] = useState<AccentColor | null>(initialValues.color)
   const [description, setDescription] = useState(initialValues.description)
   const [content, setContent] = useState<CardContent>(initialValues.content)
+  const [cover, setCover] = useState<string | null>(initialValues.cover)
+  const [coverBusy, setCoverBusy] = useState(false)
   const [contentTouched, setContentTouched] = useState(false)
   const [workspaceId, setWorkspaceId] = useState(initialWorkspaceId)
   const [isSaved, setIsSaved] = useState(false)
@@ -74,12 +79,15 @@ export function CardForm({
     type !== initialValues.type ||
     color !== initialValues.color ||
     description !== initialValues.description ||
+    cover !== initialValues.cover ||
     workspaceId !== initialWorkspaceId ||
     contentTouched
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const result = await run({ title, type, color, description, content }, workspaceId)
+    // Un import d'image en cours n'est pas encore dans le formulaire : on attend sa fin.
+    if (coverBusy) return
+    const result = await run({ title, type, color, description, content, cover }, workspaceId)
     if (result.ok) {
       setIsSaved(true)
       onSaved(result.value)
@@ -176,6 +184,15 @@ export function CardForm({
         />
       </FormField>
 
+      <FormField label="Couverture" optional>
+        <CoverField
+          value={cover}
+          onChange={setCover}
+          onBusyChange={setCoverBusy}
+          disabled={isPending}
+        />
+      </FormField>
+
       <FormField label="Contenu" optional>
         <RichTextEditor
           initialContent={initialValues.content}
@@ -200,7 +217,7 @@ export function CardForm({
         <Link to={cancelTo} className={buttonClasses('secondary', 'md')}>
           Annuler
         </Link>
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" disabled={isPending || coverBusy}>
           {isPending ? 'Enregistrement…' : mode === 'create' ? 'Créer la carte' : 'Enregistrer'}
         </Button>
       </div>
