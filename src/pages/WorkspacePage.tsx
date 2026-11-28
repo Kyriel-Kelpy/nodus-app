@@ -74,7 +74,7 @@ export default function WorkspacePage() {
               {record.name}
             </h1>
             {record.description && (
-              <p className="mt-2 max-w-xl text-muted">{record.description}</p>
+              <p className="mt-2 max-w-xl break-words text-muted">{record.description}</p>
             )}
             <p className="mt-2 text-sm text-faint">{pluralize(list.length, 'carte')}</p>
           </div>

@@ -51,7 +51,7 @@ export function CardCollection({ cards, mode }: CardCollectionProps) {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
         <li key={item.card.id}>
           <CardTile {...item} />

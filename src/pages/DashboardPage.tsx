@@ -98,7 +98,7 @@ export default function DashboardPage() {
             }
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {workspaces.map((workspace) => (
               <WorkspaceTile
                 key={workspace.id}
@@ -119,7 +119,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Récents + favoris */}
-      <div className="grid gap-12 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-12 xl:grid-cols-2">
         <section aria-label="Cartes récemment consultées">
           <SectionHeader
             title="Récemment consultées"

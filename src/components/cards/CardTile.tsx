@@ -25,9 +25,9 @@ export function CardTile({ card, preview, parentLabel }: CardDisplayProps) {
           </span>
         )}
       </span>
-      <span className="mt-4 line-clamp-2 font-display text-lg text-ink">{card.title}</span>
+      <span className="mt-4 line-clamp-2 break-words font-display text-lg text-ink">{card.title}</span>
       {preview && (
-        <span className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{preview}</span>
+        <span className="mt-2 line-clamp-3 break-words text-sm leading-relaxed text-muted">{preview}</span>
       )}
       <span className="mt-auto flex flex-col gap-1 pt-5 text-xs text-faint">
         {parentLabel && (

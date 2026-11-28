@@ -21,8 +21,8 @@ export function WorkspaceTile({ workspace, onOpen }: WorkspaceTileProps) {
       >
         {workspace.name.charAt(0).toUpperCase()}
       </span>
-      <span className="mt-4 font-display text-lg text-ink">{workspace.name}</span>
-      <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">
+      <span className="mt-4 break-words font-display text-lg text-ink">{workspace.name}</span>
+      <span className="mt-1 line-clamp-2 break-words text-sm leading-relaxed text-muted">
         {workspace.description}
       </span>
       <span className="mt-auto pt-5 text-xs text-faint">

@@ -8,6 +8,7 @@ import { requestPersistentStorage } from '../../services/storage/persistence'
 import type { WorkspaceRecord } from '../../types/models'
 import { DEMO_MODE_MESSAGES } from '../../utils/demoMessages'
 import { requestNavigation } from '../../utils/guardedNavigation'
+import { LoadingState } from '../common/LoadingState'
 import { DataErrorNotice } from './DataErrorNotice'
 import { Sidebar } from './Sidebar'
 import { Toast } from './Toast'
@@ -181,7 +182,7 @@ export function AppShell() {
             <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
               {data.error && <DataErrorNotice message={data.error} />}
               {/* On attend la première lecture pour ne pas afficher un faux état vide. */}
-              {data.isLoading ? null : <Outlet />}
+              {data.isLoading ? <LoadingState label="Chargement de vos données…" /> : <Outlet />}
             </div>
           </main>
         </div>

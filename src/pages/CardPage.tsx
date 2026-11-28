@@ -114,15 +114,15 @@ function CardView({ cardId }: { cardId: string | undefined }) {
           {record.title}
         </h1>
         {record.description && (
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
+          <p className="mt-3 max-w-2xl break-words text-base leading-relaxed text-muted">
             {record.description}
           </p>
         )}
 
-        <dl className="mt-6 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+        <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-faint">Espace</dt>
-            <dd className="mt-0.5 text-ink">
+            <dd className="mt-0.5 break-words text-ink">
               {workspaceName ? (
                 <Link
                   to={`/espaces/${record.workspaceId}`}
@@ -138,7 +138,7 @@ function CardView({ cardId }: { cardId: string | undefined }) {
           {record.parentId !== null && (
             <div>
               <dt className="text-faint">Carte parente</dt>
-              <dd className="mt-0.5 text-ink">
+              <dd className="mt-0.5 break-words text-ink">
                 {parent.data ? (
                   <Link
                     to={`/cartes/${parent.data.id}`}
