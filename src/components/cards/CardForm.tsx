@@ -1,9 +1,10 @@
-import { useId, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { CARD_TYPES } from '../../types/models'
 import type { AccentColor, CardContent, CardRecord, CardType } from '../../types/models'
 import { useAsyncAction } from '../../hooks/useAsyncAction'
+import { collectContentImageIds } from '../../services/database'
 import { LIMITS } from '../../services/database/validation'
 import { buttonClasses } from '../../utils/buttonClasses'
 import { CARD_TYPE_META } from '../../utils/cardTypes'
@@ -68,11 +69,14 @@ export function CardForm({
   const [content, setContent] = useState<CardContent>(initialValues.content)
   const [cover, setCover] = useState<string | null>(initialValues.cover)
   const [coverBusy, setCoverBusy] = useState(false)
+  const [contentImageBusy, setContentImageBusy] = useState(false)
   const [contentTouched, setContentTouched] = useState(false)
   const [workspaceId, setWorkspaceId] = useState(initialWorkspaceId)
   const [isSaved, setIsSaved] = useState(false)
 
   const { run, isPending, error } = useAsyncAction(onSubmit)
+  const contentImageIds = useMemo(() => collectContentImageIds(content), [content])
+  const imageImportBusy = coverBusy || contentImageBusy
 
   const isDirty =
     title !== initialValues.title ||
@@ -86,7 +90,7 @@ export function CardForm({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     // Un import d'image en cours n'est pas encore dans le formulaire : on attend sa fin.
-    if (coverBusy) return
+    if (imageImportBusy) return
     const result = await run({ title, type, color, description, content, cover }, workspaceId)
     if (result.ok) {
       setIsSaved(true)
@@ -189,6 +193,7 @@ export function CardForm({
           value={cover}
           onChange={setCover}
           onBusyChange={setCoverBusy}
+          contentImageIds={contentImageIds}
           disabled={isPending}
         />
       </FormField>
@@ -197,6 +202,9 @@ export function CardForm({
         <RichTextEditor
           initialContent={initialValues.content}
           disabled={isPending}
+          onImageBusyChange={setContentImageBusy}
+          coverImageId={cover}
+          onUseAsCover={setCover}
           onChange={(next) => {
             setContent(next)
             setContentTouched(true)
@@ -217,7 +225,7 @@ export function CardForm({
         <Link to={cancelTo} className={buttonClasses('secondary', 'md')}>
           Annuler
         </Link>
-        <Button type="submit" disabled={isPending || coverBusy}>
+        <Button type="submit" disabled={isPending || imageImportBusy}>
           {isPending ? 'Enregistrement…' : mode === 'create' ? 'Créer la carte' : 'Enregistrer'}
         </Button>
       </div>

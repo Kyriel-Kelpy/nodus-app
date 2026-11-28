@@ -1,3 +1,4 @@
+import { collectContentImageIds } from '../services/database/imageService'
 import type { CardContent } from '../types/models'
 
 /** Parcourt récursivement un document TipTap (JSON) et accumule son texte. */
@@ -24,8 +25,9 @@ export function richTextToPlainText(content: CardContent): string {
   return parts.join('').replace(/\s+/g, ' ').trim()
 }
 
+/** Vide = ni texte, ni image (une carte contenant seulement une image a du contenu). */
 export function isRichTextEmpty(content: CardContent): boolean {
-  return richTextToPlainText(content) === ''
+  return richTextToPlainText(content) === '' && collectContentImageIds(content).length === 0
 }
 
 /** Aperçu court, coupé à une limite de mot et terminé par « … » s'il est tronqué. */

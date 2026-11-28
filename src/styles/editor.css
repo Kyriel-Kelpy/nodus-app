@@ -92,3 +92,13 @@
 .nodus-prose hr {
   border-top: 1px solid var(--color-line);
 }
+
+/* Images du contenu : sélection visible (la bordure suit l'image, pas la largeur de l'éditeur). */
+.nodus-prose .nodus-image {
+  cursor: default;
+}
+
+.nodus-prose .nodus-image-selected {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}

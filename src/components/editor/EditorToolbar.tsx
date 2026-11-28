@@ -4,6 +4,7 @@ import {
   Bold,
   Heading2,
   Heading3,
+  ImagePlus,
   Italic,
   List,
   ListOrdered,
@@ -12,6 +13,11 @@ import {
   Undo2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useRef } from 'react'
+import type { ChangeEvent } from 'react'
+import { ACCEPTED_IMAGE_MIME_TYPES } from '../../services/database'
+
+const IMAGE_ACCEPT = ACCEPTED_IMAGE_MIME_TYPES.join(',')
 
 interface ToolbarButtonProps {
   label: string
@@ -49,9 +55,20 @@ function Separator() {
 interface EditorToolbarProps {
   editor: Editor
   disabled?: boolean
+  /** Si fourni, affiche le bouton d'insertion d'image et reçoit les fichiers choisis. */
+  onPickImages?: (files: File[]) => void
 }
 
-export function EditorToolbar({ editor, disabled = false }: EditorToolbarProps) {
+export function EditorToolbar({ editor, disabled = false, onPickImages }: EditorToolbarProps) {
+  const imageInputRef = useRef<HTMLInputElement>(null)
+
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? [])
+    // Permet de choisir à nouveau le même fichier ensuite.
+    event.target.value = ''
+    if (files.length > 0) onPickImages?.(files)
+  }
+
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => ({
@@ -124,6 +141,25 @@ export function EditorToolbar({ editor, disabled = false }: EditorToolbarProps) 
         disabled={disabled}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
       />
+      {onPickImages && (
+        <>
+          <Separator />
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept={IMAGE_ACCEPT}
+            multiple
+            hidden
+            onChange={handleImageChange}
+          />
+          <ToolbarButton
+            label="Insérer une image"
+            icon={ImagePlus}
+            disabled={disabled}
+            onClick={() => imageInputRef.current?.click()}
+          />
+        </>
+      )}
       <Separator />
       <ToolbarButton
         label="Annuler"
