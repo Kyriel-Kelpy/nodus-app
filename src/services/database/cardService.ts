@@ -164,6 +164,57 @@ export async function listFavoriteCards(limit = 100): Promise<CardRecord[]> {
     .toArray()
 }
 
+export interface SearchCardsOptions {
+  /** Carte à écarter des résultats (ex. la carte depuis laquelle on cherche). */
+  excludeId?: string
+  limit?: number
+}
+
+/** Minuscules sans accents : « Événement » et « evenement » se retrouvent. */
+function normalizeForSearch(value: string): string {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+}
+
+/**
+ * Recherche de cartes par titre ou résumé, tous espaces confondus. Tous les mots saisis doivent
+ * apparaître. Titres commençant par la saisie d'abord, puis titres la contenant, puis résumés ;
+ * à égalité, la carte modifiée le plus récemment passe en premier. Sans saisie : les plus récentes.
+ */
+export async function searchCards(
+  query: string,
+  options: SearchCardsOptions = {},
+): Promise<CardRecord[]> {
+  const { excludeId, limit = 30 } = options
+  const normalizedQuery = normalizeForSearch(query).trim()
+  const terms = normalizedQuery.split(/\s+/).filter(Boolean)
+
+  if (terms.length === 0) {
+    return db.cards
+      .orderBy('updatedAt')
+      .reverse()
+      .filter((card) => card.id !== excludeId)
+      .limit(limit)
+      .toArray()
+  }
+
+  const matches: Array<{ card: CardRecord; rank: number }> = []
+  await db.cards.each((card) => {
+    if (card.id === excludeId) return
+    const title = normalizeForSearch(card.title)
+    const haystack = `${title} ${normalizeForSearch(card.description)}`
+    if (!terms.every((term) => haystack.includes(term))) return
+    const rank = title.startsWith(normalizedQuery)
+      ? 0
+      : terms.every((term) => title.includes(term))
+        ? 1
+        : 2
+    matches.push({ card, rank })
+  })
+
+  matches.sort((a, b) => a.rank - b.rank || b.card.updatedAt.localeCompare(a.card.updatedAt))
+  return matches.slice(0, limit).map((match) => match.card)
+}
+
 // ---------------------------------------------------------------------------
 // Écriture
 // ---------------------------------------------------------------------------

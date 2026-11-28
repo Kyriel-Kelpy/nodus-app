@@ -7,6 +7,7 @@ import { StoredImage } from '../components/common/StoredImage'
 import { EmptyState } from '../components/common/EmptyState'
 import { LoadingState } from '../components/common/LoadingState'
 import { RichTextViewer } from '../components/editor/RichTextViewer'
+import { RelatedCardsSection } from '../components/relations/RelatedCardsSection'
 import { useAsyncAction } from '../hooks/useAsyncAction'
 import { useCard } from '../hooks/useCards'
 import { useWorkspace } from '../hooks/useWorkspaces'
@@ -209,6 +210,8 @@ function CardView({ cardId }: { cardId: string | undefined }) {
       <section aria-label="Contenu de la carte" className="mt-8 rounded-xl border border-line bg-surface p-6 sm:p-8">
         <RichTextViewer content={record.content} />
       </section>
+
+      <RelatedCardsSection card={record} />
 
       <DeleteCardDialog
         card={record}
