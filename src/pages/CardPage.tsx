@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CardTypeBadge } from '../components/cards/CardTypeBadge'
 import { DeleteCardDialog } from '../components/cards/DeleteCardDialog'
 import { StoredImage } from '../components/common/StoredImage'
+import { ExportActions } from '../components/common/ExportActions'
 import { EmptyState } from '../components/common/EmptyState'
 import { LoadingState } from '../components/common/LoadingState'
 import { RichTextViewer } from '../components/editor/RichTextViewer'
@@ -178,6 +179,7 @@ function CardView({ cardId }: { cardId: string | undefined }) {
           <Pencil size={14} aria-hidden="true" />
           Modifier
         </Link>
+        <ExportActions cardId={record.id} />
         <button
           type="button"
           aria-pressed={record.isFavorite}

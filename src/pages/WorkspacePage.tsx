@@ -5,6 +5,7 @@ import { Button } from '../components/common/Button'
 import { EmptyState } from '../components/common/EmptyState'
 import { LoadingState } from '../components/common/LoadingState'
 import { ViewToggle } from '../components/common/ViewToggle'
+import { ExportActions } from '../components/common/ExportActions'
 import { useCardViewMode } from '../hooks/useCardViewMode'
 import { useWorkspaceCards } from '../hooks/useCards'
 import { useShell } from '../hooks/useShell'
@@ -81,6 +82,7 @@ export default function WorkspacePage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <ExportActions workspaceId={record.id} />
           <ViewToggle value={viewMode} onChange={setViewMode} />
           <Button onClick={() => openCreateCard(record.id)} icon={<Plus size={18} aria-hidden="true" />}>
             Nouvelle carte
