@@ -70,6 +70,14 @@ function AuthPanel({ onAuthenticated }: { onAuthenticated: () => void }) {
 }
 
 export default function CloudPage() {
+  const [isOnline, setIsOnline] = useState(navigator.onLine)
+  useEffect(() => {
+    const updateOnline = () => setIsOnline(navigator.onLine)
+    window.addEventListener('online', updateOnline)
+    window.addEventListener('offline', updateOnline)
+    return () => { window.removeEventListener('online', updateOnline); window.removeEventListener('offline', updateOnline) }
+  }, [])
+  const offlineNotice = !isOnline ? <div role="status" className="mb-4 rounded-xl border border-tone-sky/40 bg-tone-sky/10 p-3 text-sm text-ink">Vous êtes hors ligne. Vos données locales NODUS restent accessibles ; le coffre Cloud nécessite une connexion Internet.</div> : null
   const [session, setSession] = useState<Session | null>(null)
   const [sessionLoading, setSessionLoading] = useState(Boolean(supabase))
   const [records, setRecords] = useState<CloudBackup[]>([])
@@ -109,7 +117,7 @@ export default function CloudPage() {
   }, [])
 
   useEffect(() => {
-    if (!session) {
+    if (!session || !isOnline) {
       recordsRequestRef.current += 1
       return
     }
@@ -134,7 +142,7 @@ export default function CloudPage() {
     return () => {
       if (requestId === recordsRequestRef.current) recordsRequestRef.current += 1
     }
-  }, [session])
+  }, [session, isOnline])
 
   async function upload() {
     setBusyId('upload'); setError(null); setNotice(null)
@@ -183,32 +191,33 @@ export default function CloudPage() {
   }
 
   if (!cloudConfigured) return <><PageHeader title="NODUS Cloud" description="Coffre de sauvegardes en ligne." /><div role="alert" className="rounded-xl border border-tone-rose/40 bg-tone-rose/10 p-4 text-sm text-tone-rose">Supabase n’est pas configuré. Définissez VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_KEY dans votre fichier d’environnement, puis redémarrez Vite.</div></>
-  if (sessionLoading) return <LoadingState label="Vérification de la session…" />
-  if (!session) return <><PageHeader title="NODUS Cloud" description="Conservez vos archives ZIP en ligne, sans synchroniser vos données locales." /><AuthPanel onAuthenticated={() => {}} /></>
+  if (sessionLoading) return <>{offlineNotice}<LoadingState label="Vérification de la session…" /></>
+  if (!session) return <>{offlineNotice}<PageHeader title="NODUS Cloud" description="Conservez vos archives ZIP en ligne, sans synchroniser vos données locales." /><AuthPanel onAuthenticated={() => {}} /></>
 
   return (
     <>
+      {offlineNotice}
       <PageHeader title="NODUS Cloud" description="Un coffre privé pour conserver et récupérer vos sauvegardes ZIP." actions={<Button variant="secondary" icon={<LogOut size={16} />} onClick={() => void logout()}>Déconnexion</Button>} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
         <div><p className="font-medium text-ink">Connecté : {getUsername(session.user)}</p><p className="text-xs text-muted">Archives conservées : {records.length} / {CLOUD_MAX_BACKUPS}</p></div>
-        <Button variant="secondary" size="sm" icon={<RefreshCw size={15} />} onClick={() => void refresh()} disabled={loading}>Actualiser</Button>
+        <Button variant="secondary" size="sm" icon={<RefreshCw size={15} />} onClick={() => void refresh()} disabled={loading || !isOnline}>Actualiser</Button>
       </div>
       <div className="mb-6 rounded-xl border border-line bg-surface p-4 sm:p-5">
         <div className="flex items-start gap-3"><Shield size={19} className="mt-0.5 shrink-0 text-gold" /><div className="min-w-0"><h2 className="font-medium text-ink">Coffre privé</h2><p className="mt-1 text-sm leading-relaxed text-muted">Les données continuent d’être stockées localement. Le cloud ne reçoit que les archives ZIP que vous choisissez d’envoyer. Limite : 5 archives, 100 Mo par fichier. Aucune suppression automatique.</p></div></div>
-        <Button className="mt-4" icon={<Upload size={16} />} disabled={busyId !== null || records.length >= CLOUD_MAX_BACKUPS} onClick={() => void upload()}>{busyId === 'upload' ? 'Création et envoi…' : 'Créer et envoyer une sauvegarde'}</Button>
+        <Button className="mt-4" icon={<Upload size={16} />} disabled={busyId !== null || records.length >= CLOUD_MAX_BACKUPS || !isOnline} onClick={() => void upload()}>{busyId === 'upload' ? 'Création et envoi…' : 'Créer et envoyer une sauvegarde'}</Button>
         {records.length >= CLOUD_MAX_BACKUPS && <p className="mt-2 text-sm text-muted">Le coffre est plein. Supprimez manuellement une archive avant d’en ajouter une.</p>}
       </div>
       {notice && <p role="status" className="mb-4 rounded-lg border border-tone-sage/40 bg-tone-sage/10 p-3 text-sm text-ink">{notice}</p>}
       {error && <p role="alert" className="mb-4 rounded-lg border border-tone-rose/40 bg-tone-rose/10 p-3 text-sm text-tone-rose">{error}</p>}
-      {loading ? <LoadingState label="Chargement du coffre…" /> : records.length === 0 ? <EmptyState icon={HardDrive} title="Aucune sauvegarde cloud" description="Créez une archive depuis vos données locales pour la conserver ici." /> :
+      {loading && isOnline ? <LoadingState label="Chargement du coffre…" /> : records.length === 0 ? <EmptyState icon={HardDrive} title="Aucune sauvegarde cloud" description="Créez une archive depuis vos données locales pour la conserver ici." /> :
         <div className="space-y-3">
           {records.map(record => <article key={record.id} className="rounded-xl border border-line bg-surface p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0"><h3 className="break-all font-medium text-ink">{record.file_name}</h3><p className="mt-1 text-sm text-muted">{formatDateTime(record.created_at)} · {formatFileSize(record.size_bytes)}</p><p className="mt-2 text-xs text-muted">{record.counts?.workspaces ?? '—'} espaces · {record.counts?.cards ?? '—'} cartes · {record.counts?.relations ?? '—'} relations · {record.counts?.images ?? '—'} images</p></div>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="secondary" icon={<Download size={15} />} disabled={busyId !== null} onClick={() => void download(record)}>Télécharger</Button>
-                <Button size="sm" variant="secondary" icon={<HardDrive size={15} />} disabled={busyId !== null} onClick={() => void analyzeRestore(record)}>Restaurer</Button>
-                <Button size="sm" variant="danger" icon={<Trash2 size={15} />} disabled={busyId !== null} onClick={() => setDeleteTarget(record)}>Supprimer</Button>
+                <Button size="sm" variant="secondary" icon={<Download size={15} />} disabled={busyId !== null || !isOnline} onClick={() => void download(record)}>Télécharger</Button>
+                <Button size="sm" variant="secondary" icon={<HardDrive size={15} />} disabled={busyId !== null || !isOnline} onClick={() => void analyzeRestore(record)}>Restaurer</Button>
+                <Button size="sm" variant="danger" icon={<Trash2 size={15} />} disabled={busyId !== null || !isOnline} onClick={() => setDeleteTarget(record)}>Supprimer</Button>
               </div>
             </div>
           </article>)}

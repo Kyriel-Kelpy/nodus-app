@@ -15,6 +15,7 @@ import { DataErrorNotice } from './DataErrorNotice'
 import { DeleteWorkspaceDialog } from './DeleteWorkspaceDialog'
 import { Sidebar } from './Sidebar'
 import { Toast } from './Toast'
+import { PWAStatus } from '../common/PWAStatus'
 import { Topbar } from './Topbar'
 import { WorkspaceFormDialog } from './WorkspaceFormDialog'
 
@@ -230,6 +231,7 @@ export function AppShell() {
         onDeleted={handleWorkspaceDeleted}
       />
       <Toast message={toast?.message ?? null} onDismiss={dismissToast} />
+      <PWAStatus />
     </ShellContext.Provider>
   )
 }
