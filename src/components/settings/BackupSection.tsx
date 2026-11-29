@@ -10,6 +10,7 @@ import { formatFileSize } from '../../utils/formatFileSize'
 import { pluralize } from '../../utils/pluralize'
 import { Button } from '../common/Button'
 import { BackupWarnings } from './BackupWarnings'
+import { RestoreSection } from './RestoreSection'
 
 interface ExportOutcome {
   fileName: string
@@ -176,12 +177,7 @@ export function BackupSection() {
         </div>
       )}
 
-      <div className="mt-8 border-t border-line pt-5">
-        <h3 className="text-sm font-medium text-ink">Restaurer une sauvegarde</h3>
-        <p className="mt-1 text-sm text-muted">
-          La restauration à partir d’un fichier de sauvegarde sera disponible prochainement.
-        </p>
-      </div>
+      <RestoreSection />
     </section>
   )
 }
