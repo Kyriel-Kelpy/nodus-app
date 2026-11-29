@@ -201,6 +201,7 @@ export function CardForm({
       <FormField label="Contenu" optional>
         <RichTextEditor
           initialContent={initialValues.content}
+          panelTitle={title.trim() || 'Carte sans titre'}
           disabled={isPending}
           onImageBusyChange={setContentImageBusy}
           coverImageId={cover}
