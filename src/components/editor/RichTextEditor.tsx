@@ -151,7 +151,7 @@ export function RichTextEditor({
     wasOpenRef.current = true
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    //editor?.commands.focus()
+    editor?.commands.focus()
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -232,7 +232,7 @@ export function RichTextEditor({
               role="dialog"
               aria-modal="true"
               aria-labelledby={dialogTitleId}
-              className="flex h-[100dvh] w-full flex-col overflow-hidden bg-surface sm:p-3"
+              className="nodus-editor-panel flex h-[100dvh] w-full flex-col overflow-hidden bg-surface sm:p-3"
             >
               <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3 sm:rounded-t-xl sm:border sm:bg-surface">
                 <div className="min-w-0">

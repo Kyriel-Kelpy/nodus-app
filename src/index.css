@@ -188,3 +188,11 @@ dialog[open]::backdrop { animation: nodus-backdrop-in 160ms ease-out both; }
   .nodus-toast-enter, dialog[open], dialog[open]::backdrop,
   .nodus-graph-edge, .nodus-graph-node { animation: none !important; transform: none !important; opacity: 1 !important; }
 }
+
+/* Stabilise le panneau de rédaction sur mobile lorsque le clavier apparaît */
+@media (max-width: 639px) {
+  .nodus-editor-panel {
+    height: 100dvh;
+    height: 100vh;
+  }
+}
