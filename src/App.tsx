@@ -4,6 +4,7 @@ import CardFormPage from './pages/CardFormPage'
 import CardPage from './pages/CardPage'
 import DashboardPage from './pages/DashboardPage'
 import FavoritesPage from './pages/FavoritesPage'
+import GraphPage from './pages/GraphPage'
 import NotFoundPage from './pages/NotFoundPage'
 import SettingsPage from './pages/SettingsPage'
 import SpacesPage from './pages/SpacesPage'
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="cartes/:cardId" element={<CardPage />} />
         <Route path="cartes/:cardId/modifier" element={<CardFormPage mode="edit" />} />
         <Route path="favoris" element={<FavoritesPage />} />
+        <Route path="graphe" element={<GraphPage />} />
         <Route path="parametres" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

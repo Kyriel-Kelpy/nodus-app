@@ -1,4 +1,4 @@
-import { Home, Layers, PanelLeftClose, PanelLeftOpen, Plus, Settings, Star, X } from 'lucide-react'
+import { Home, Layers, Network, PanelLeftClose, PanelLeftOpen, Plus, Settings, Star, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useShell } from '../../hooks/useShell'
@@ -19,6 +19,7 @@ const MAIN_NAV: NavEntry[] = [
   // « end » : sur la page d'un espace, seul cet espace est mis en évidence dans la liste.
   { to: '/espaces', label: 'Espaces', icon: Layers, end: true },
   { to: '/favoris', label: 'Favoris', icon: Star },
+  { to: '/graphe', label: 'Graphe', icon: Network },
 ]
 
 interface SidebarProps {

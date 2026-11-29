@@ -105,3 +105,24 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* Vue graphe : styles SVG conservant les variables de thème NODUS. */
+.nodus-graph {
+  display: block;
+  aspect-ratio: 1200 / 760;
+  min-height: 360px;
+  max-height: min(78vh, 820px);
+  cursor: grab;
+}
+.nodus-graph:active { cursor: grabbing; }
+.nodus-graph-node { outline: none; }
+.nodus-graph-node circle:first-of-type { transition: fill-opacity 140ms ease, stroke-width 140ms ease; }
+.nodus-graph-node:hover circle:first-of-type { fill-opacity: 0.28; stroke-width: 3.5; }
+.nodus-graph-node:focus-visible .nodus-graph-focus { stroke-opacity: 1; }
+.nodus-graph-title { fill: var(--color-ink); font: 600 15px var(--font-sans); pointer-events: none; }
+.nodus-graph-type { fill: var(--color-muted); font: 12px var(--font-sans); pointer-events: none; }
+.nodus-graph-edge-label { fill: var(--color-ink); font: 12px var(--font-sans); paint-order: stroke; stroke: var(--color-canvas); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+@media (max-width: 640px) {
+  .nodus-graph { min-height: 420px; max-height: 68vh; }
+  .nodus-graph-title { font-size: 13px; }
+  .nodus-graph-type { font-size: 11px; }
+}
