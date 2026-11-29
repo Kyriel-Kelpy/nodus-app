@@ -86,7 +86,7 @@ export function RestoreConfirmDialog({
           </dl>
           <p>
             Conseil : si vous n’avez pas de copie récente de vos données actuelles, annulez et
-            utilisez d’abord « Exporter mes données ».
+            utilisez d’abord « Exporter mes données ».
           </p>
           <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-raised/50 p-3 text-ink">
             <input

@@ -1,5 +1,6 @@
 import type { Table } from 'dexie'
 import { db } from '../database/db'
+import { invalidateImageUrlCache } from '../database/imageUrlCache'
 import type { BackupCounts } from './backupFormat'
 import { readBackupArchive } from './backupReader'
 import { RestoreError } from './restoreFormat'
@@ -120,6 +121,9 @@ export async function applyRestore(
       }
       return previous
     })
+    // Les mêmes identifiants peuvent contenir des blobs différents après remplacement.
+    // Rafraîchit les URLs blob des images actuellement affichées, une fois la transaction validée.
+    invalidateImageUrlCache()
     options.onProgress?.({ step: 'database', done: 1, total: 1 })
 
     return {
