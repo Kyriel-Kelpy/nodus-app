@@ -151,7 +151,7 @@ export function RichTextEditor({
     wasOpenRef.current = true
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    editor?.commands.focus()
+    //editor?.commands.focus()
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {

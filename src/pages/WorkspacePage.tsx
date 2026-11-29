@@ -84,7 +84,7 @@ export default function WorkspacePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
           <ExportActions workspaceId={record.id} />
           <Button variant="secondary" onClick={() => setImportOpen(true)} icon={<Import size={16} aria-hidden="true" />}>Importer</Button>
           <ViewToggle value={viewMode} onChange={setViewMode} />
