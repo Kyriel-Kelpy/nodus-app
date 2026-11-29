@@ -1,11 +1,14 @@
-import { Settings, User } from 'lucide-react'
+import { Moon, Settings, Sun, User } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDismissable } from '../../hooks/useDismissable'
 import { useShell } from '../../hooks/useShell'
+import { useTheme } from '../../hooks/useTheme'
 
 export function ProfileMenu() {
   const { demoEnabled, setDemoEnabled } = useShell()
+  const { theme, toggleTheme } = useTheme()
+  const isLight = theme === 'light'
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   const containerRef = useDismissable<HTMLDivElement>(open, close)
@@ -46,6 +49,16 @@ export function ProfileMenu() {
             Préférences
           </Link>
 
+          <button
+            type="button"
+            role="menuitem"
+            onClick={toggleTheme}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-muted transition-colors hover:bg-overlay hover:text-ink"
+          >
+            {isLight ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
+            {isLight ? 'Passer au mode sombre' : 'Passer au mode clair'}
+          </button>
+
           {import.meta.env.DEV && (
             <button
               type="button"
@@ -62,7 +75,7 @@ export function ProfileMenu() {
                 }`}
               >
                 <span
-                  className={`absolute top-0.5 size-4 rounded-full bg-ink transition-all ${
+                  className={`absolute top-0.5 size-4 rounded-full bg-knob shadow-sm shadow-black/40 transition-all ${
                     demoEnabled ? 'left-[1.125rem]' : 'left-0.5'
                   }`}
                 />

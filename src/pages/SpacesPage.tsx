@@ -6,7 +6,7 @@ import { WorkspaceTile } from '../components/common/WorkspaceTile'
 import { useShell } from '../hooks/useShell'
 
 export default function SpacesPage() {
-  const { workspaces, openCreateWorkspace, openWorkspace } = useShell()
+  const { workspaces, openCreateWorkspace, openWorkspace, requestDeleteWorkspace } = useShell()
 
   return (
     <>
@@ -43,6 +43,7 @@ export default function SpacesPage() {
               key={workspace.id}
               workspace={workspace}
               onOpen={() => openWorkspace(workspace.id)}
+              onRequestDelete={requestDeleteWorkspace}
             />
           ))}
         </div>

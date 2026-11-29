@@ -1,10 +1,21 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171c27" />
     <title>NODUS</title>
+    <script>
+      // Applique le thème enregistré avant le premier rendu, pour éviter tout flash de couleur.
+      // Le thème sombre reste le thème par défaut. Garder les valeurs en phase avec src/utils/theme.ts.
+      try {
+        if (localStorage.getItem('nodus:theme') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f6f1e6')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

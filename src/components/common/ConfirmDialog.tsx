@@ -15,6 +15,8 @@ interface ConfirmDialogProps {
   pendingLabel?: string
   tone?: 'default' | 'danger'
   isPending?: boolean
+  /** Bloque la confirmation sans afficher l'état « en cours » (case à cocher, données en chargement…). */
+  confirmDisabled?: boolean
   error?: string | null
   onConfirm: () => void
   onCancel: () => void
@@ -31,6 +33,7 @@ export function ConfirmDialog({
   pendingLabel = 'Traitement…',
   tone = 'default',
   isPending = false,
+  confirmDisabled = false,
   error = null,
   onConfirm,
   onCancel,
@@ -58,7 +61,7 @@ export function ConfirmDialog({
           </button>
           <Button
             variant={tone === 'danger' ? 'danger' : 'primary'}
-            disabled={isPending}
+            disabled={isPending || confirmDisabled}
             onClick={onConfirm}
           >
             {isPending ? pendingLabel : confirmLabel}

@@ -6,11 +6,13 @@ import type { ShellContextValue } from '../../hooks/useShell'
 import { useShellData } from '../../hooks/useShellData'
 import { pruneOrphanImages } from '../../services/database'
 import { requestPersistentStorage } from '../../services/storage/persistence'
+import type { Workspace } from '../../types'
 import type { WorkspaceRecord } from '../../types/models'
 import { DEMO_MODE_MESSAGES } from '../../utils/demoMessages'
 import { requestNavigation } from '../../utils/guardedNavigation'
 import { LoadingState } from '../common/LoadingState'
 import { DataErrorNotice } from './DataErrorNotice'
+import { DeleteWorkspaceDialog } from './DeleteWorkspaceDialog'
 import { Sidebar } from './Sidebar'
 import { Toast } from './Toast'
 import { Topbar } from './Topbar'
@@ -27,6 +29,8 @@ export function AppShell() {
   const [demoEnabled, setDemoEnabled] = useLocalStorage<boolean>('nodus:demo-data', false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [workspaceDialogOpen, setWorkspaceDialogOpen] = useState(false)
+  // Hébergée ici (et non dans la tuile) : la tuile disparaît dès que l'espace est supprimé.
+  const [workspaceToDelete, setWorkspaceToDelete] = useState<Workspace | null>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
 
   const data = useShellData(demoEnabled)
@@ -84,6 +88,25 @@ export function AppShell() {
       go(`/cartes/${encodeURIComponent(cardId)}`)
     },
     [demoEnabled, notify, go],
+  )
+
+  const requestDeleteWorkspace = useCallback(
+    (workspace: Workspace) => {
+      if (demoEnabled) {
+        notify(DEMO_MODE_MESSAGES.remove)
+        return
+      }
+      setWorkspaceToDelete(workspace)
+    },
+    [demoEnabled, notify],
+  )
+
+  const handleWorkspaceDeleted = useCallback(
+    (workspace: Workspace) => {
+      setWorkspaceToDelete(null)
+      notify(`L’espace « ${workspace.name} » a été supprimé.`)
+    },
+    [notify],
   )
 
   const handleWorkspaceCreated = useCallback(
@@ -152,6 +175,7 @@ export function AppShell() {
       openCreateCard,
       openWorkspace,
       openCard,
+      requestDeleteWorkspace,
     }),
     [
       data,
@@ -162,6 +186,7 @@ export function AppShell() {
       openCreateCard,
       openWorkspace,
       openCard,
+      requestDeleteWorkspace,
     ],
   )
 
@@ -198,6 +223,11 @@ export function AppShell() {
         open={workspaceDialogOpen}
         onClose={() => setWorkspaceDialogOpen(false)}
         onCreated={handleWorkspaceCreated}
+      />
+      <DeleteWorkspaceDialog
+        workspace={workspaceToDelete}
+        onClose={() => setWorkspaceToDelete(null)}
+        onDeleted={handleWorkspaceDeleted}
       />
       <Toast message={toast?.message ?? null} onDismiss={dismissToast} />
     </ShellContext.Provider>

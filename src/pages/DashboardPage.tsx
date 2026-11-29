@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '../components/common/Button'
 import { CardListItem } from '../components/common/CardListItem'
 import { ConstellationMotif } from '../components/common/ConstellationMotif'
+import { DashboardTip } from '../components/common/DashboardTip'
 import { EmptyState } from '../components/common/EmptyState'
 import { SectionHeader } from '../components/common/SectionHeader'
 import { WorkspaceTile } from '../components/common/WorkspaceTile'
@@ -19,6 +20,7 @@ export default function DashboardPage() {
     openCreateWorkspace,
     openWorkspace,
     openCard,
+    requestDeleteWorkspace,
   } = useShell()
 
   const hasCards = recentCards.length > 0 || favoriteCards.length > 0
@@ -36,11 +38,13 @@ export default function DashboardPage() {
           <h1 className="mt-4 font-display text-4xl leading-tight text-ink sm:text-5xl">
             {getGreeting()}.
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-muted">
-            {hasCards
-              ? 'Voici où vous en étiez. Chaque carte peut se relier à une autre : laissez le réseau grandir.'
-              : 'Commencez par poser une première carte. Le reste de votre univers viendra s’y accrocher.'}
-          </p>
+          {hasCards ? (
+            <DashboardTip />
+          ) : (
+            <p className="mt-4 text-base leading-relaxed text-muted">
+              Commencez par poser une première carte. Le reste de votre univers viendra s’y accrocher.
+            </p>
+          )}
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button onClick={() => openCreateCard()} icon={<Plus size={18} aria-hidden="true" />}>
@@ -104,6 +108,7 @@ export default function DashboardPage() {
                 key={workspace.id}
                 workspace={workspace}
                 onOpen={() => openWorkspace(workspace.id)}
+                onRequestDelete={requestDeleteWorkspace}
               />
             ))}
             <button

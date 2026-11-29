@@ -20,14 +20,50 @@
   --color-tone-sky: #7fa3c7;
   --color-tone-rose: #c48a8a;
 
+  /* Pastille mobile des interrupteurs. */
+  --color-knob: #f1e8d5;
+
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
 }
 
+/*
+ * Thème clair : seules les valeurs des variables changent, les composants n'ont aucune couleur en dur.
+ * Le thème sombre (valeurs de @theme ci-dessus) n'est pas modifié. Écrit hors de @layer pour l'emporter
+ * sur les variables déclarées par Tailwind.
+ * L'or devient plus profond pour rester lisible comme texte sur fond clair ; --color-gold-ink passe
+ * en crème car il se pose sur cet or (boutons principaux).
+ */
+:root[data-theme='light'] {
+  --color-canvas: #f6f1e6;
+  --color-surface: #fcfaf4;
+  --color-raised: #efe8d6;
+  --color-overlay: #e5dcc5;
+  --color-line: #d6ccb2;
+
+  --color-ink: #1c2230;
+  --color-muted: #565b6b;
+  --color-faint: #5f6575;
+
+  --color-gold: #765309;
+  --color-gold-strong: #5f4306;
+  --color-gold-ink: #fffaf0;
+
+  --color-tone-sage: #3d6736;
+  --color-tone-sky: #315a85;
+  --color-tone-rose: #8f3d3d;
+
+  --color-knob: #fffaf0;
+}
+
 @layer base {
   html {
     color-scheme: dark;
+  }
+
+  html[data-theme='light'] {
+    color-scheme: light;
   }
 
   html,

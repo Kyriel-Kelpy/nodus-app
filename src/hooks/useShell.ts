@@ -20,6 +20,8 @@ export interface ShellContextValue {
   openWorkspace: (workspaceId: string) => void
   /** Ouvre la page d'une carte. Inactif (avec message) en mode démonstration. */
   openCard: (cardId: string) => void
+  /** Ouvre la confirmation de suppression d'un espace. Inactif (avec message) en mode démonstration. */
+  requestDeleteWorkspace: (workspace: Workspace) => void
 }
 
 export const ShellContext = createContext<ShellContextValue | null>(null)
