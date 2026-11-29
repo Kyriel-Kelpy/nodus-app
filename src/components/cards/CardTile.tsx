@@ -11,7 +11,7 @@ export function CardTile({ card, preview, parentLabel }: CardDisplayProps) {
   return (
     <Link
       to={`/cartes/${card.id}`}
-      className="relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface p-5 transition-colors hover:border-gold/50 hover:bg-raised"
+      className="relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface p-5 nodus-motion-card transition-colors hover:border-gold/50 hover:bg-raised"
     >
       <span
         aria-hidden="true"

@@ -22,7 +22,7 @@ export function EmptyState({
         compact ? 'px-6 py-8' : 'px-6 py-14'
       }`}
     >
-      <span className="grid size-12 place-items-center rounded-full border border-line bg-surface text-gold">
+      <span className="grid size-12 place-items-center nodus-motion-card rounded-full border border-line bg-surface text-gold">
         <Icon size={20} aria-hidden="true" />
       </span>
       <h3 className="mt-5 font-display text-lg text-ink">{title}</h3>

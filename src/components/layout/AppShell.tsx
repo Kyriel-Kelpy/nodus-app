@@ -211,7 +211,7 @@ export function AppShell() {
         <div className="flex min-w-0 flex-1 flex-col" inert={mobileOpen}>
           <Topbar onOpenMenu={() => setMobileOpen(true)} menuOpen={mobileOpen} />
           <main id="contenu" aria-busy={data.isLoading} className="flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+            <div className="nodus-page-enter mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
               {data.error && <DataErrorNotice message={data.error} />}
               {/* On attend la première lecture pour ne pas afficher un faux état vide. */}
               {data.isLoading ? <LoadingState label="Chargement de vos données…" /> : <Outlet />}

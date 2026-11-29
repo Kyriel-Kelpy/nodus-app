@@ -19,7 +19,7 @@ export function WorkspaceTile({ workspace, onOpen, onRequestDelete }: WorkspaceT
       <button
         type="button"
         onClick={() => onOpen(workspace)}
-        className="flex h-full w-full flex-col rounded-xl border border-line bg-surface p-5 text-left transition-colors hover:border-gold/50 hover:bg-raised"
+        className="flex h-full w-full flex-col rounded-xl border border-line bg-surface p-5 text-left nodus-motion-card transition-colors hover:border-gold/50 hover:bg-raised"
       >
         <span
           aria-hidden="true"
@@ -89,7 +89,7 @@ function WorkspaceActionsMenu({ workspaceName, onDelete }: WorkspaceActionsMenuP
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-30 mt-1 w-56 rounded-xl border border-line bg-raised p-1.5 shadow-xl shadow-black/30"
+          className="absolute right-0 top-full z-30 nodus-menu-enter mt-1 w-56 rounded-xl border border-line bg-raised p-1.5 shadow-xl shadow-black/30"
         >
           <button
             ref={firstItemRef}

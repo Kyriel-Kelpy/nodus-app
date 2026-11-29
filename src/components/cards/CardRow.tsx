@@ -11,7 +11,7 @@ export function CardRow({ card, preview, parentLabel }: CardDisplayProps) {
   return (
     <Link
       to={`/cartes/${card.id}`}
-      className="flex items-start gap-4 px-5 py-4 transition-colors hover:bg-raised"
+      className="flex items-start gap-4 px-5 py-4 nodus-motion-row transition-colors hover:bg-raised"
     >
       <span
         aria-hidden="true"

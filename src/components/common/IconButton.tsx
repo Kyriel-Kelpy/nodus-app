@@ -21,7 +21,7 @@ export function IconButton({
       type={type}
       aria-label={label}
       title={label}
-      className={`grid ${dimension} shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink ${className}`}
+      className={`nodus-motion-button grid ${dimension} shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink ${className}`}
       {...rest}
     >
       {children}
