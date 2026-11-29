@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import CardFormPage from './pages/CardFormPage'
+import CloudPage from './pages/CloudPage'
 import CardPage from './pages/CardPage'
 import DashboardPage from './pages/DashboardPage'
 import FavoritesPage from './pages/FavoritesPage'
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="cartes/:cardId/modifier" element={<CardFormPage mode="edit" />} />
         <Route path="favoris" element={<FavoritesPage />} />
         <Route path="graphe" element={<GraphPage />} />
+        <Route path="cloud" element={<CloudPage />} />
         <Route path="parametres" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

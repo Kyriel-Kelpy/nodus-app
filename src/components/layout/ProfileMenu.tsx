@@ -34,7 +34,7 @@ export function ProfileMenu() {
           <div className="px-3 py-3">
             <p className="font-display text-base text-ink">Espace personnel</p>
             <p className="mt-1 text-xs leading-relaxed text-faint">
-              NODUS fonctionne sans compte pour le moment.
+              Compte et sauvegardes cloud.
             </p>
           </div>
           <div className="my-1 border-t border-line" />
