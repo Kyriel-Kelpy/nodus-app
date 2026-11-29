@@ -1,4 +1,4 @@
-import { AlertTriangle, Compass, FilePlus, Plus } from 'lucide-react'
+import { AlertTriangle, Compass, FilePlus, Import, Plus } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { CardCollection } from '../components/cards/CardCollection'
 import { Button } from '../components/common/Button'
@@ -6,6 +6,8 @@ import { EmptyState } from '../components/common/EmptyState'
 import { LoadingState } from '../components/common/LoadingState'
 import { ViewToggle } from '../components/common/ViewToggle'
 import { ExportActions } from '../components/common/ExportActions'
+import { ShareImportDialog } from '../components/common/ShareImportDialog'
+import { useState } from 'react'
 import { useCardViewMode } from '../hooks/useCardViewMode'
 import { useWorkspaceCards } from '../hooks/useCards'
 import { useShell } from '../hooks/useShell'
@@ -21,6 +23,7 @@ export default function WorkspacePage() {
   const cards = useWorkspaceCards(workspaceId)
   const [viewMode, setViewMode] = useCardViewMode()
   const { openCreateCard } = useShell()
+  const [importOpen, setImportOpen] = useState(false)
 
   if (workspace.isLoading || cards.isLoading) {
     return <LoadingState label="Chargement de l’espace…" />
@@ -83,12 +86,15 @@ export default function WorkspacePage() {
 
         <div className="flex items-center gap-3">
           <ExportActions workspaceId={record.id} />
+          <Button variant="secondary" onClick={() => setImportOpen(true)} icon={<Import size={16} aria-hidden="true" />}>Importer</Button>
           <ViewToggle value={viewMode} onChange={setViewMode} />
           <Button onClick={() => openCreateCard(record.id)} icon={<Plus size={18} aria-hidden="true" />}>
             Nouvelle carte
           </Button>
         </div>
       </div>
+
+      <ShareImportDialog open={importOpen} onClose={() => setImportOpen(false)} initialWorkspaceId={record.id} />
 
       {list.length === 0 ? (
         <EmptyState
